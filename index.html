@@ -53,26 +53,10 @@
       }
     }
 
-    @keyframes scrollRight {
-      0% {
-        transform: translate3d(-50%, 0, 0);
-      }
-      100% {
-        transform: translate3d(0, 0, 0);
-      }
-    }
-
     .marquee-track-left {
       display: flex;
       width: max-content;
       animation: scrollLeft 55s linear infinite;
-      will-change: transform;
-    }
-
-    .marquee-track-right {
-      display: flex;
-      width: max-content;
-      animation: scrollRight 60s linear infinite;
       will-change: transform;
     }
 
@@ -241,13 +225,12 @@
 </head>
 <body class="min-h-screen relative select-none">
 
-  <!-- BACKGROUND: 2 Straight, Gentle Scrolling Photo Rows -->
+  <!-- BACKGROUND: Single Straight Scrolling Photo Row -->
   <div
     aria-hidden="true"
-    class="fixed inset-0 overflow-hidden pointer-events-none z-0 flex flex-col justify-between py-6 sm:py-10 opacity-45 sm:opacity-55"
+    class="fixed inset-0 overflow-hidden pointer-events-none z-0 flex items-center py-6 sm:py-10 opacity-45 sm:opacity-55"
   >
-    <div id="marqueeRow1" class="marquee-track-left gap-5"></div>
-    <div id="marqueeRow2" class="marquee-track-right gap-5"></div>
+    <div id="marqueeRow" class="marquee-track-left gap-5"></div>
   </div>
 
   <!-- Soft Center Vignette so Cake & Card Stay Easy to Read -->
@@ -543,52 +526,35 @@
   <script>
     /**
      * =========================================================================
-     * 1. EASY CONFIGURATION: EDIT DAD'S MESSAGE & PHOTOS RIGHT HERE
+     * 1. EASY CONFIGURATION: EDIT DAD'S MESSAGE & SINGLE PHOTO LIST RIGHT HERE
      * =========================================================================
      */
     const BIRTHDAY_CONFIG = {
-      subtitle: 'Celebrating You',
+      subtitle: 'With all hopes and dreams',
       title: 'Happy Birthday, Dad!',
       message:
-        'Thank you for being our constant guide, biggest supporter, and best friend. Wishing you a year filled with laughter, good health, and all your favorite adventures.',
+        "Thank you for the things you do for us. Even tho sometimes it might be hard, sometimes it might fell like a loss. Do not blame yourself for what you do and what you think you might have done wrong. It happens, we are people and we do mistakes, we learn from them, and we move forward. If you fell like things are sliding out of place just stop, relax and think of what has brought you up to this point, think about what you have achieved so far and look forward for the future. As that saying goes, life isn't about waiting for the storm to pass; it's about learning to dance in the rain."
     };
 
     /**
-     * Replace `src` with paths to your own photos (e.g., 'photos/dad1.jpg')
-     * or web image URLs, and customize each `caption` (or leave caption empty '').
+     * Single list of all photos that scroll across the background.
+     * Replace `src` with paths like 'photos/1.jpg' or image URLs,
+     * and optionally set `caption` (or leave empty '').
      */
-    const BACKGROUND_PHOTOS = [
-      {
-        src: 'https://placehold.co/400x300/FEF3C7/92400E?text=Dad+Photo+1',
-        caption: "World's Best Dad",
-      },
-      {
-        src: 'https://placehold.co/400x300/FDE8E4/9F1239?text=Dad+Photo+2',
-        caption: 'Weekend Grill Master',
-      },
-      {
-        src: 'https://placehold.co/400x300/E0F2FE/075985?text=Dad+Photo+3',
-        caption: 'Road Trip Adventures',
-      },
-      {
-        src: 'https://placehold.co/400x300/F3E8FF/6B21A8?text=Dad+Photo+4',
-        caption: 'Best Advice & Laughs',
-      },
-      {
-        src: 'https://placehold.co/400x300/D1FAE5/065F46?text=Dad+Photo+5',
-        caption: 'Quiet Mornings',
-      },
-      {
-        src: 'https://placehold.co/400x300/FEF9C3/854D0E?text=Dad+Photo+6',
-        caption: 'Always Our Hero',
-      },
+    const PHOTOS = [
+      { src: 'photos/1.jpg', caption: '' },
+      { src: 'photos/2.jpg', caption: '' },
+      { src: 'photos/3.png', caption: '' },
+      { src: 'photos/4.jpeg', caption: '' },
+      { src: 'photos/5.jpeg', caption: '' },
+      { src: 'photos/6.jpeg', caption: '' },
     ];
 
     // State
     let candlesLit = true;
     let animationTimers = [];
 
-    // --- 2. RENDER STRAIGHT SCROLLING BACKGROUND PHOTO ROWS ---
+    // --- 2. RENDER SINGLE SCROLLING BACKGROUND PHOTO ROW ---
     function createPhotoCard(item) {
       const card = document.createElement('div');
       card.className = 'bg-photo-card w-44 sm:w-52 md:w-56';
@@ -614,15 +580,13 @@
       return card;
     }
 
-    function renderGalleryRows() {
-      const rows = [
-        document.getElementById('marqueeRow1'),
-        document.getElementById('marqueeRow2'),
-      ];
+    function renderGalleryRow() {
+      const rowEl = document.getElementById('marqueeRow');
+      if (!rowEl) return;
 
       const sourceItems =
-        BACKGROUND_PHOTOS.length > 0
-          ? BACKGROUND_PHOTOS
+        PHOTOS.length > 0
+          ? PHOTOS
           : [{ src: 'https://placehold.co/400x300/FEF3C7/92400E?text=Dad', caption: 'Happy Birthday, Dad!' }];
 
       // Ensure enough cards for wide screens, then duplicate for seamless looping
@@ -631,14 +595,11 @@
         baseSet = baseSet.concat(sourceItems);
       }
 
-      rows.forEach((rowEl, rowIdx) => {
-        rowEl.innerHTML = '';
-        const offsetSet = baseSet.map((_, i) => baseSet[(i + rowIdx * 3) % baseSet.length]);
-        const fullLoopSet = [...offsetSet, ...offsetSet];
+      rowEl.innerHTML = '';
+      const fullLoopSet = [...baseSet, ...baseSet];
 
-        fullLoopSet.forEach((item) => {
-          rowEl.appendChild(createPhotoCard(item));
-        });
+      fullLoopSet.forEach((item) => {
+        rowEl.appendChild(createPhotoCard(item));
       });
     }
 
@@ -772,8 +733,8 @@
       document.getElementById('displayTitle').textContent = BIRTHDAY_CONFIG.title;
       document.getElementById('displayMessage').textContent = BIRTHDAY_CONFIG.message;
 
-      // Render straight background scrolling photo rows
-      renderGalleryRows();
+      // Render single background scrolling photo row
+      renderGalleryRow();
 
       // Start the cake drop animation
       setTimeout(startCakeSequence, 250);
