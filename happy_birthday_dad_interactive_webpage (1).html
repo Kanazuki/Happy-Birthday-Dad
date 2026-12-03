@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday, Dad!</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F2',
+            coral: '#E05A47',
+            navy: '#1E293B',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF7F2;
+      color: #1E293B;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Straight, Gentle Horizontal Photo Marquee */
+    @keyframes scrollLeft {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
+    }
+
+    @keyframes scrollRight {
+      0% {
+        transform: translate3d(-50%, 0, 0);
+      }
+      100% {
+        transform: translate3d(0, 0, 0);
+      }
+    }
+
+    .marquee-track-left {
+      display: flex;
+      width: max-content;
+      animation: scrollLeft 55s linear infinite;
+      will-change: transform;
+    }
+
+    .marquee-track-right {
+      display: flex;
+      width: max-content;
+      animation: scrollRight 60s linear infinite;
+      will-change: transform;
+    }
+
+    /* Clean Rounded Photo Card */
+    .bg-photo-card {
+      background: #FFFFFF;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      flex-shrink: 0;
+    }
+
+    /* Natural Gravity-Driven Cake Layer Drop & Soft Sponge Compression */
+    .cake-layer {
+      opacity: 0;
+      transform: translateY(-65vh);
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      will-change: transform, opacity;
+    }
+
+    .cake-layer.dropped {
+      animation: cakeNaturalGravityDrop 0.85s linear forwards;
+    }
+
+    @keyframes cakeNaturalGravityDrop {
+      0% {
+        opacity: 0;
+        transform: translateY(-65vh) scale(1, 1);
+      }
+      12% {
+        opacity: 1;
+        transform: translateY(-56vh) scale(0.99, 1.01);
+      }
+      28% {
+        opacity: 1;
+        transform: translateY(-38vh) scale(0.985, 1.02);
+      }
+      45% {
+        opacity: 1;
+        transform: translateY(-15vh) scale(0.98, 1.025);
+      }
+      58% {
+        opacity: 1;
+        transform: translateY(0px) scale(1.035, 0.945);
+      }
+      69% {
+        opacity: 1;
+        transform: translateY(-5px) scale(0.985, 1.02);
+      }
+      80% {
+        opacity: 1;
+        transform: translateY(0px) scale(1.012, 0.985);
+      }
+      90% {
+        opacity: 1;
+        transform: translateY(-1px) scale(0.996, 1.005);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0px) scale(1, 1);
+      }
+    }
+
+    /* Candle Flame Flicker - Strictly Anchored to Wick Base */
+    @keyframes flameFlicker {
+      0%, 100% {
+        transform: scale(1, 1) skewX(-1.5deg);
+        opacity: 0.96;
+      }
+      25% {
+        transform: scale(1.04, 0.96) skewX(1.5deg);
+        opacity: 1;
+      }
+      50% {
+        transform: scale(0.97, 1.05) skewX(-1deg);
+        opacity: 0.93;
+      }
+      75% {
+        transform: scale(1.03, 0.97) skewX(1.8deg);
+        opacity: 1;
+      }
+    }
+
+    .candle-flame {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: flameFlicker 1.4s ease-in-out infinite;
+    }
+
+    .candle-glow {
+      transform-box: fill-box;
+      transform-origin: 50% 50%;
+      transition: opacity 0.35s ease-out, transform 0.35s ease-out;
+    }
+
+    .candle-glow.extinguished {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+
+    .candle-flame.extinguished {
+      animation: flameOut 0.35s ease-out forwards;
+    }
+
+    @keyframes flameOut {
+      0% {
+        opacity: 1;
+        transform: scale(1, 1);
+      }
+      50% {
+        opacity: 0.45;
+        transform: scale(1.25, 0.25) skewX(18deg);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0, 0) skewX(25deg);
+      }
+    }
+
+    /* Smoke Wisp Rising */
+    @keyframes smokeRise {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0.5);
+      }
+      25% {
+        opacity: 0.7;
+      }
+      60% {
+        opacity: 0.4;
+        transform: translateY(-26px) scale(1.2) translateX(5px);
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-50px) scale(1.7) translateX(-4px);
+      }
+    }
+
+    .smoke-wisp {
+      opacity: 0;
+      pointer-events: none;
+      transform-box: fill-box;
+      transform-origin: bottom center;
+    }
+
+    .smoke-wisp.active {
+      animation: smokeRise 2s ease-out forwards;
+    }
+
+    /* Clean Message Card Reveal */
+    .message-card-hidden {
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+    }
+
+    .message-card-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+  </style>
+</head>
+<body class="min-h-screen relative select-none">
+
+  <!-- BACKGROUND: 2 Straight, Gentle Scrolling Photo Rows -->
+  <div
+    aria-hidden="true"
+    class="fixed inset-0 overflow-hidden pointer-events-none z-0 flex flex-col justify-between py-6 sm:py-10 opacity-45 sm:opacity-55"
+  >
+    <div id="marqueeRow1" class="marquee-track-left gap-5"></div>
+    <div id="marqueeRow2" class="marquee-track-right gap-5"></div>
+  </div>
+
+  <!-- Soft Center Vignette so Cake & Card Stay Easy to Read -->
+  <div
+    aria-hidden="true"
+    class="fixed inset-0 pointer-events-none z-[1]"
+    style="background: radial-gradient(circle at 50% 50%, rgba(250, 247, 242, 0.88) 0%, rgba(250, 247, 242, 0.52) 65%, rgba(250, 247, 242, 0.35) 100%);"
+  ></div>
+
+  <!-- MAIN CENTERPIECE STAGE -->
+  <main class="relative z-10 min-h-screen flex flex-col items-center justify-center px-4 py-8">
+
+    <!-- Subtle Status Text Above Cake -->
+    <p id="promptText" class="text-xs sm:text-sm font-medium text-slate-500 mb-2 h-5 transition-opacity duration-300">
+      Stacking the cake...
+    </p>
+
+    <!-- MULTI-LAYERED INTERACTIVE BIRTHDAY CAKE -->
+    <div class="relative w-full max-w-[300px] sm:max-w-[350px] flex flex-col items-center justify-end">
+      <svg
+        id="birthdayCakeSvg"
+        viewBox="0 0 400 370"
+        class="w-full h-auto overflow-visible drop-shadow-md"
+        role="img"
+        aria-label="Multi-layered birthday cake with lit candles"
+      >
+        <defs>
+          <linearGradient id="plateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#E2E8F0" />
+            <stop offset="50%" stop-color="#FFFFFF" />
+            <stop offset="100%" stop-color="#CBD5E1" />
+          </linearGradient>
+          <linearGradient id="spongeBottomGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#D97706" />
+            <stop offset="45%" stop-color="#F59E0B" />
+            <stop offset="100%" stop-color="#B45309" />
+          </linearGradient>
+          <linearGradient id="spongeMidGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#EA580C" />
+            <stop offset="50%" stop-color="#FB923C" />
+            <stop offset="100%" stop-color="#C2410C" />
+          </linearGradient>
+          <linearGradient id="spongeTopGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stop-color="#E11D48" />
+            <stop offset="50%" stop-color="#F43F5E" />
+            <stop offset="100%" stop-color="#BE123C" />
+          </linearGradient>
+          <linearGradient id="creamFrostingGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#FFFBEB" />
+            <stop offset="100%" stop-color="#FEF3C7" />
+          </linearGradient>
+          <linearGradient id="chocoGlazeGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#5C2D16" />
+            <stop offset="100%" stop-color="#3E1C0B" />
+          </linearGradient>
+          <radialGradient id="flameGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#FEF08A" stop-opacity="0.85" />
+            <stop offset="60%" stop-color="#F59E0B" stop-opacity="0.3" />
+            <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <!-- LAYER 1: Pedestal Cake Plate -->
+        <g id="layer-plate" class="cake-layer">
+          <path d="M 162 346 L 238 346 L 254 362 L 146 362 Z" fill="#CBD5E1" />
+          <ellipse cx="200" cy="362" rx="58" ry="6" fill="#94A3B8" />
+          <rect x="186" y="330" width="28" height="18" rx="4" fill="#E2E8F0" />
+          <ellipse cx="200" cy="330" rx="168" ry="18" fill="#94A3B8" />
+          <ellipse cx="200" cy="326" rx="168" ry="17" fill="url(#plateGrad)" />
+        </g>
+
+        <!-- LAYER 2: Bottom Sponge Tier -->
+        <g id="layer-bottom-tier" class="cake-layer">
+          <path d="M 74 252 L 74 316 A 126 15 0 0 0 326 316 L 326 252 Z" fill="url(#spongeBottomGrad)" />
+          <path d="M 74 284 A 126 15 0 0 0 326 284" fill="none" stroke="#FFFBEB" stroke-width="5" stroke-linecap="round" />
+          <ellipse cx="200" cy="252" rx="126" ry="15" fill="#FCD34D" />
+        </g>
+
+        <!-- LAYER 3: Whipped Cream Frosting & Piping -->
+        <g id="layer-bottom-frosting" class="cake-layer">
+          <path
+            d="M 72 252 C 72 241, 328 241, 328 252
+               L 328 265 C 328 273, 314 273, 314 263
+               C 314 257, 302 257, 302 269
+               C 302 278, 286 278, 286 266
+               C 286 258, 272 258, 272 272
+               C 272 281, 256 281, 256 267
+               C 256 259, 240 259, 240 273
+               C 240 282, 224 282, 224 268
+               C 224 260, 208 260, 208 274
+               C 208 283, 192 283, 192 274
+               C 192 260, 176 260, 176 268
+               C 176 282, 160 282, 160 273
+               C 160 259, 144 259, 144 267
+               C 144 281, 128 281, 128 272
+               C 128 258, 114 258, 114 266
+               C 114 278, 98 278, 98 269
+               C 98 257, 86 257, 86 263
+               C 86 273, 72 273, 72 265 Z"
+            fill="url(#creamFrostingGrad)"
+          />
+          <ellipse cx="200" cy="250" rx="126" ry="14" fill="#FFFBEB" />
+          <g fill="#FFFBEB">
+            <circle cx="82" cy="318" r="6" />
+            <circle cx="96" cy="321" r="6" />
+            <circle cx="111" cy="324" r="6" />
+            <circle cx="127" cy="326" r="6" />
+            <circle cx="144" cy="328" r="6" />
+            <circle cx="162" cy="329" r="6" />
+            <circle cx="181" cy="330" r="6" />
+            <circle cx="200" cy="330" r="6" />
+            <circle cx="219" cy="330" r="6" />
+            <circle cx="238" cy="329" r="6" />
+            <circle cx="256" cy="328" r="6" />
+            <circle cx="273" cy="326" r="6" />
+            <circle cx="289" cy="324" r="6" />
+            <circle cx="304" cy="321" r="6" />
+            <circle cx="318" cy="318" r="6" />
+          </g>
+        </g>
+
+        <!-- LAYER 4: Middle Tier -->
+        <g id="layer-middle-tier" class="cake-layer">
+          <path d="M 104 188 L 104 246 A 96 12 0 0 0 296 246 L 296 188 Z" fill="url(#spongeMidGrad)" />
+          <path d="M 104 217 A 96 12 0 0 0 296 217" fill="none" stroke="#FFFBEB" stroke-width="4.5" />
+          <ellipse cx="200" cy="188" rx="96" ry="12" fill="#FDBA74" />
+        </g>
+
+        <!-- LAYER 5: Top Tier -->
+        <g id="layer-top-tier" class="cake-layer">
+          <path d="M 134 132 L 134 184 A 66 10 0 0 0 266 184 L 266 132 Z" fill="url(#spongeTopGrad)" />
+          <ellipse cx="200" cy="132" rx="66" ry="10" fill="#FDA4AF" />
+        </g>
+
+        <!-- LAYER 6: Frosting & Chocolate Ganache Drips -->
+        <g id="layer-glaze" class="cake-layer">
+          <path
+            d="M 102 188 C 102 179, 298 179, 298 188
+               L 298 198 C 298 205, 285 205, 285 196
+               C 285 190, 272 190, 272 201
+               C 272 208, 258 208, 258 198
+               C 258 191, 244 191, 244 203
+               C 244 210, 230 210, 230 198
+               C 230 191, 214 191, 214 204
+               C 214 211, 198 211, 198 199
+               C 198 191, 182 191, 182 203
+               C 182 210, 168 210, 168 198
+               C 168 191, 154 191, 154 201
+               C 154 208, 140 208, 140 198
+               C 140 190, 126 190, 126 199
+               C 126 206, 114 206, 114 196
+               C 114 190, 102 190, 102 188 Z"
+            fill="#FFFBEB"
+          />
+          <path
+            d="M 132 132 C 132 123, 268 123, 268 132
+               L 268 144 C 268 151, 256 151, 256 141
+               C 256 136, 244 136, 244 148
+               C 244 156, 230 156, 230 144
+               C 230 137, 216 137, 216 151
+               C 216 159, 202 159, 202 145
+               C 202 137, 188 137, 188 149
+               C 188 157, 174 157, 174 144
+               C 174 137, 160 137, 160 148
+               C 160 155, 146 155, 146 143
+               C 146 136, 132 136, 132 144 Z"
+            fill="url(#chocoGlazeGrad)"
+          />
+          <ellipse cx="200" cy="131" rx="66" ry="9.5" fill="#4A200D" />
+        </g>
+
+        <!-- LAYER 7: Berries & Sprinkles -->
+        <g id="layer-toppings" class="cake-layer">
+          <g stroke-width="3" stroke-linecap="round">
+            <line x1="95" y1="298" x2="103" y2="303" stroke="#F43F5E" />
+            <line x1="125" y1="305" x2="133" y2="300" stroke="#38BDF8" />
+            <line x1="160" y1="302" x2="168" y2="307" stroke="#A855F7" />
+            <line x1="200" y1="306" x2="209" y2="302" stroke="#10B981" />
+            <line x1="242" y1="301" x2="250" y2="306" stroke="#F43F5E" />
+            <line x1="280" y1="304" x2="288" y2="299" stroke="#38BDF8" />
+
+            <line x1="122" y1="229" x2="130" y2="233" stroke="#FACC15" />
+            <line x1="165" y1="233" x2="173" y2="229" stroke="#38BDF8" />
+            <line x1="215" y1="230" x2="223" y2="235" stroke="#F43F5E" />
+            <line x1="262" y1="232" x2="270" y2="228" stroke="#A855F7" />
+
+            <line x1="155" y1="168" x2="162" y2="172" stroke="#FACC15" />
+            <line x1="196" y1="171" x2="204" y2="167" stroke="#38BDF8" />
+            <line x1="238" y1="167" x2="245" y2="172" stroke="#34D399" />
+          </g>
+
+          <g>
+            <path d="M 114 185 C 108 176, 122 172, 124 183 C 122 187, 116 187, 114 185 Z" fill="#E11D48" />
+            <path d="M 113 177 L 118 174 L 122 177" fill="none" stroke="#16A34A" stroke-width="2" />
+            <path d="M 284 185 C 278 176, 292 172, 294 183 C 292 187, 286 187, 284 185 Z" fill="#E11D48" />
+            <path d="M 283 177 L 288 174 L 292 177" fill="none" stroke="#16A34A" stroke-width="2" />
+            <circle cx="131" cy="184" r="4.5" fill="#1D4ED8" />
+            <circle cx="271" cy="184" r="4.5" fill="#1D4ED8" />
+          </g>
+
+          <g>
+            <circle cx="152" cy="129" r="5" fill="#1E40AF" />
+            <circle cx="248" cy="129" r="5" fill="#1E40AF" />
+            <path d="M 195 129 C 190 119, 206 117, 207 128 C 204 132, 198 132, 195 129 Z" fill="#E11D48" />
+            <path d="M 195 120 L 200 116 L 205 120" fill="none" stroke="#16A34A" stroke-width="2" />
+          </g>
+        </g>
+
+        <!-- LAYER 8: Interactive Birthday Candles -->
+        <g id="layer-candles" class="cake-layer cursor-pointer" title="Tap to blow out the candles">
+          <rect x="145" y="55" width="110" height="75" fill="transparent" />
+
+          <!-- Candle 1 -->
+          <g transform="translate(168, 86)">
+            <rect x="-4.5" y="0" width="9" height="40" rx="3" fill="#FACC15" />
+            <path d="M -4.5 10 L 4.5 16 M -4.5 22 L 4.5 28 M -4.5 34 L 4.5 38" stroke="#FFFFFF" stroke-width="2.5" />
+            <line x1="0" y1="0" x2="0" y2="-5" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+            <circle class="candle-glow" cx="0" cy="-14" r="14" fill="url(#flameGlow)" />
+            <g class="candle-flame" style="animation-delay: 0s;">
+              <path d="M 0 -24 C 6 -16, 6 -8, 0 -6 C -6 -8, -6 -16, 0 -24 Z" fill="#F97316" />
+              <path d="M 0 -20 C 3.5 -14, 3.5 -9, 0 -7 C -3.5 -9, -3.5 -14, 0 -20 Z" fill="#FEF08A" />
+            </g>
+            <path class="smoke-wisp" d="M 0 -8 Q -5 -18 2 -28 T -2 -46" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Candle 2 -->
+          <g transform="translate(200, 78)">
+            <rect x="-5" y="0" width="10" height="46" rx="3" fill="#E05A47" />
+            <path d="M -5 10 L 5 16 M -5 22 L 5 28 M -5 34 L 5 40" stroke="#FEF3C7" stroke-width="2.5" />
+            <line x1="0" y1="0" x2="0" y2="-5" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+            <circle class="candle-glow" cx="0" cy="-15" r="16" fill="url(#flameGlow)" />
+            <g class="candle-flame" style="animation-delay: 0.4s;">
+              <path d="M 0 -26 C 7 -17, 7 -8, 0 -6 C -7 -8, -7 -17, 0 -26 Z" fill="#F97316" />
+              <path d="M 0 -21 C 4 -15, 4 -9, 0 -7 C -4 -9, -4 -15, 0 -21 Z" fill="#FEF08A" />
+            </g>
+            <path class="smoke-wisp" d="M 0 -8 Q 6 -20 -2 -32 T 3 -52" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+
+          <!-- Candle 3 -->
+          <g transform="translate(232, 86)">
+            <rect x="-4.5" y="0" width="9" height="40" rx="3" fill="#38BDF8" />
+            <path d="M -4.5 10 L 4.5 16 M -4.5 22 L 4.5 28 M -4.5 34 L 4.5 38" stroke="#FFFFFF" stroke-width="2.5" />
+            <line x1="0" y1="0" x2="0" y2="-5" stroke="#334155" stroke-width="2" stroke-linecap="round" />
+            <circle class="candle-glow" cx="0" cy="-14" r="14" fill="url(#flameGlow)" />
+            <g class="candle-flame" style="animation-delay: 0.8s;">
+              <path d="M 0 -24 C 6 -16, 6 -8, 0 -6 C -6 -8, -6 -16, 0 -24 Z" fill="#F97316" />
+              <path d="M 0 -20 C 3.5 -14, 3.5 -9, 0 -7 C -3.5 -9, -3.5 -14, 0 -20 Z" fill="#FEF08A" />
+            </g>
+            <path class="smoke-wisp" d="M 0 -8 Q -4 -19 4 -30 T -3 -48" fill="none" stroke="#94A3B8" stroke-width="2.5" stroke-linecap="round" />
+          </g>
+        </g>
+      </svg>
+    </div>
+
+    <!-- CLEAN, MINIMALIST BIRTHDAY MESSAGE CARD -->
+    <section
+      id="finaleCard"
+      class="message-card-hidden relative z-30 w-full max-w-md mt-4 bg-white/95 backdrop-blur-sm border border-slate-200/90 rounded-2xl shadow-lg px-6 py-6 sm:px-8 sm:py-7 text-center"
+    >
+      <p id="displaySubtitle" class="text-xs font-semibold uppercase tracking-widest text-coral mb-1.5">
+        Celebrating You
+      </p>
+
+      <h1 id="displayTitle" class="font-serif text-3xl sm:text-4xl font-bold text-navy tracking-tight mb-3">
+        Happy Birthday, Dad!
+      </h1>
+
+      <p id="displayMessage" class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
+        Thank you for being our constant guide, biggest supporter, and best friend. Wishing you a year filled with laughter, good health, and all your favorite adventures.
+      </p>
+
+      <!-- Two Clean Pill Buttons -->
+      <div class="flex flex-wrap items-center justify-center gap-3">
+        <button
+          id="candlesActionBtn"
+          type="button"
+          class="bg-coral hover:bg-coral/90 text-white font-medium px-5 py-2.5 rounded-full shadow-sm transition-all active:scale-95 text-sm"
+        >
+          Blow Out Candles
+        </button>
+
+        <button
+          id="replayBtn"
+          type="button"
+          class="bg-slate-100 hover:bg-slate-200/80 text-slate-700 font-medium px-5 py-2.5 rounded-full transition-all active:scale-95 text-sm"
+        >
+          Replay
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 1. EASY CONFIGURATION: EDIT DAD'S MESSAGE & PHOTOS RIGHT HERE
+     * =========================================================================
+     */
+    const BIRTHDAY_CONFIG = {
+      subtitle: 'Celebrating You',
+      title: 'Happy Birthday, Dad!',
+      message:
+        'Thank you for being our constant guide, biggest supporter, and best friend. Wishing you a year filled with laughter, good health, and all your favorite adventures.',
+    };
+
+    /**
+     * Replace `src` with paths to your own photos (e.g., 'photos/dad1.jpg')
+     * or web image URLs, and customize each `caption` (or leave caption empty '').
+     */
+    const BACKGROUND_PHOTOS = [
+      {
+        src: 'https://placehold.co/400x300/FEF3C7/92400E?text=Dad+Photo+1',
+        caption: "World's Best Dad",
+      },
+      {
+        src: 'https://placehold.co/400x300/FDE8E4/9F1239?text=Dad+Photo+2',
+        caption: 'Weekend Grill Master',
+      },
+      {
+        src: 'https://placehold.co/400x300/E0F2FE/075985?text=Dad+Photo+3',
+        caption: 'Road Trip Adventures',
+      },
+      {
+        src: 'https://placehold.co/400x300/F3E8FF/6B21A8?text=Dad+Photo+4',
+        caption: 'Best Advice & Laughs',
+      },
+      {
+        src: 'https://placehold.co/400x300/D1FAE5/065F46?text=Dad+Photo+5',
+        caption: 'Quiet Mornings',
+      },
+      {
+        src: 'https://placehold.co/400x300/FEF9C3/854D0E?text=Dad+Photo+6',
+        caption: 'Always Our Hero',
+      },
+    ];
+
+    // State
+    let candlesLit = true;
+    let animationTimers = [];
+
+    // --- 2. RENDER STRAIGHT SCROLLING BACKGROUND PHOTO ROWS ---
+    function createPhotoCard(item) {
+      const card = document.createElement('div');
+      card.className = 'bg-photo-card w-44 sm:w-52 md:w-56';
+
+      const imageSource = item.src || item.url;
+      const safeCaption = item.caption || '';
+
+      card.innerHTML = `
+        <div class="w-full h-32 sm:h-36 md:h-40 rounded-lg overflow-hidden bg-slate-100">
+          <img
+            src="${imageSource}"
+            alt="${safeCaption || 'Dad memory'}"
+            onerror="this.onerror=null;this.src='https://placehold.co/400x300/FEF3C7/92400E?text=Memory';"
+            class="w-full h-full object-cover"
+          />
+        </div>
+        ${
+          safeCaption
+            ? `<p class="text-xs font-medium text-slate-500 text-center mt-2 truncate px-1">${safeCaption}</p>`
+            : ''
+        }
+      `;
+      return card;
+    }
+
+    function renderGalleryRows() {
+      const rows = [
+        document.getElementById('marqueeRow1'),
+        document.getElementById('marqueeRow2'),
+      ];
+
+      const sourceItems =
+        BACKGROUND_PHOTOS.length > 0
+          ? BACKGROUND_PHOTOS
+          : [{ src: 'https://placehold.co/400x300/FEF3C7/92400E?text=Dad', caption: 'Happy Birthday, Dad!' }];
+
+      // Ensure enough cards for wide screens, then duplicate for seamless looping
+      let baseSet = [];
+      while (baseSet.length < 8) {
+        baseSet = baseSet.concat(sourceItems);
+      }
+
+      rows.forEach((rowEl, rowIdx) => {
+        rowEl.innerHTML = '';
+        const offsetSet = baseSet.map((_, i) => baseSet[(i + rowIdx * 3) % baseSet.length]);
+        const fullLoopSet = [...offsetSet, ...offsetSet];
+
+        fullLoopSet.forEach((item) => {
+          rowEl.appendChild(createPhotoCard(item));
+        });
+      });
+    }
+
+    // --- 3. CAKE LAYER DROP SEQUENCE ---
+    const layerIds = [
+      'layer-plate',
+      'layer-bottom-tier',
+      'layer-bottom-frosting',
+      'layer-middle-tier',
+      'layer-top-tier',
+      'layer-glaze',
+      'layer-toppings',
+      'layer-candles',
+    ];
+
+    function launchSubtleConfetti(intensity = 'finale') {
+      if (typeof confetti !== 'function') return;
+
+      const palette = ['#E05A47', '#EAB308', '#38BDF8', '#10B981'];
+
+      if (intensity === 'finale') {
+        confetti({
+          particleCount: 55,
+          spread: 65,
+          origin: { y: 0.55 },
+          colors: palette,
+        });
+      } else if (intensity === 'wish') {
+        confetti({
+          particleCount: 75,
+          spread: 80,
+          startVelocity: 32,
+          origin: { y: 0.48 },
+          colors: palette,
+        });
+      }
+    }
+
+    function startCakeSequence() {
+      animationTimers.forEach((t) => clearTimeout(t));
+      animationTimers = [];
+
+      candlesLit = true;
+      updateCandlesVisuals();
+
+      const finaleCard = document.getElementById('finaleCard');
+      finaleCard.classList.remove('message-card-visible');
+      finaleCard.classList.add('message-card-hidden');
+
+      const promptText = document.getElementById('promptText');
+      promptText.textContent = 'Stacking the cake...';
+
+      // Reset all layers above viewport
+      layerIds.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.remove('dropped');
+          void el.offsetWidth;
+        }
+      });
+
+      // Drop each layer sequentially with natural gravity timing
+      const stepDelay = 400;
+      layerIds.forEach((id, index) => {
+        const timer = setTimeout(() => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.classList.add('dropped');
+          }
+        }, 200 + index * stepDelay);
+
+        animationTimers.push(timer);
+      });
+
+      // Reveal Birthday Card after candles settle
+      const totalDuration = 200 + layerIds.length * stepDelay + 550;
+      const finaleTimer = setTimeout(() => {
+        promptText.textContent = 'Make a wish and tap the candles';
+        finaleCard.classList.remove('message-card-hidden');
+        finaleCard.classList.add('message-card-visible');
+        launchSubtleConfetti('finale');
+      }, totalDuration);
+
+      animationTimers.push(finaleTimer);
+    }
+
+    // --- 4. INTERACTIVE CANDLE BLOWING & RELIGHTING ---
+    function updateCandlesVisuals() {
+      const flames = document.querySelectorAll('.candle-flame');
+      const glows = document.querySelectorAll('.candle-glow');
+      const smokes = document.querySelectorAll('.smoke-wisp');
+      const actionBtn = document.getElementById('candlesActionBtn');
+      const promptText = document.getElementById('promptText');
+
+      if (candlesLit) {
+        flames.forEach((f) => f.classList.remove('extinguished'));
+        glows.forEach((g) => g.classList.remove('extinguished'));
+        smokes.forEach((s) => s.classList.remove('active'));
+        actionBtn.textContent = 'Blow Out Candles';
+        promptText.textContent = 'Make a wish and tap the candles';
+      } else {
+        flames.forEach((f) => f.classList.add('extinguished'));
+        glows.forEach((g) => g.classList.add('extinguished'));
+        smokes.forEach((s) => {
+          s.classList.remove('active');
+          void s.offsetWidth;
+          s.classList.add('active');
+        });
+        actionBtn.textContent = 'Relight Candles';
+        promptText.textContent = 'Happy Birthday, Dad!';
+      }
+    }
+
+    function toggleCandles() {
+      if (candlesLit) {
+        candlesLit = false;
+        updateCandlesVisuals();
+        setTimeout(() => {
+          launchSubtleConfetti('wish');
+        }, 250);
+      } else {
+        candlesLit = true;
+        updateCandlesVisuals();
+      }
+    }
+
+    // --- 5. INITIALIZATION ---
+    document.addEventListener('DOMContentLoaded', () => {
+      // Apply BIRTHDAY_CONFIG text
+      document.getElementById('displaySubtitle').textContent = BIRTHDAY_CONFIG.subtitle;
+      document.getElementById('displayTitle').textContent = BIRTHDAY_CONFIG.title;
+      document.getElementById('displayMessage').textContent = BIRTHDAY_CONFIG.message;
+
+      // Render straight background scrolling photo rows
+      renderGalleryRows();
+
+      // Start the cake drop animation
+      setTimeout(startCakeSequence, 250);
+
+      // Interactive listeners
+      document.getElementById('layer-candles').addEventListener('click', toggleCandles);
+      document.getElementById('candlesActionBtn').addEventListener('click', toggleCandles);
+      document.getElementById('replayBtn').addEventListener('click', startCakeSequence);
+    });
+  </script>
+</body>
+</html>
