@@ -368,6 +368,19 @@
         filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
       }
     }
+
+    /* Optional visitor activity preferences; matches both themes. */
+    #analyticsNotice[hidden], #analyticsSettings[hidden] { display: none; }
+    #analyticsSettings { display: block; margin: 0 auto 1rem; position: relative; z-index: 20; font-size: .75rem; color: #64748b; text-decoration: underline; }
+    #analyticsNotice { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); width: min(94vw, 400px); z-index: 50; background: #fff; color: #1e293b; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; box-shadow: 0 8px 25px #0002; font-size: .82rem; }
+    #analyticsNotice button { border-radius: 999px; padding: .5rem .85rem; margin-top: .65rem; font-weight: 600; }
+    #analyticsAllow { background: #a63c30; color: white; }
+    #analyticsDecline { background: #e2e8f0; color: #1e293b; }
+    @media (prefers-color-scheme: dark) {
+      #analyticsNotice { background: #1e293b; color: #e2e8f0; border-color: #475569; }
+      #analyticsSettings { color: #cbd5e1; }
+      #analyticsDecline { background: #334155; color: #f1f5f9; }
+    }
   </style>
 </head>
 <body class="min-h-screen relative select-none">
@@ -682,6 +695,110 @@
       </div>
     </section>
   </main>
+
+  <button id="analyticsSettings" type="button" hidden>Activity privacy settings</button>
+  <aside id="analyticsNotice" aria-label="Optional activity logging" hidden>
+    <p><strong>Optional activity logging</strong></p>
+    <p>Allow the site owner to record approximate device type, operating system, browser, visit times and birthday button actions in private Google Drive logs? No names or precise locations are collected. You can decline and still use the whole site, or change your choice later.</p>
+    <button id="analyticsAllow" type="button">Allow</button>
+    <button id="analyticsDecline" type="button">No thanks / Stop logging</button>
+  </aside>
+
+  <script>
+    // Paste the deployed Google Apps Script /exec URL here (not /dev).
+    // No API key, GitHub token or Drive credentials belong in this public HTML.
+    const LOG_ENDPOINT = 'https://script.google.com/macros/s/AKfycbxv18BHCAEZJBF-T1X9fzZokdb7aJGu5TExFvYBZ_mLpc25jhKMmgTlbe8nX_7Xhbj8/exec';
+    const birthdayAnalytics = (() => {
+      const key = 'happy-birthday-dad:analytics-consent:v1';
+      let choice = null;
+      try { choice = localStorage.getItem(key); } catch (_) {}
+      let enabled = false, session = '', started = 0, visibleSince = null,
+          visibleMs = 0, seq = 0, interval = null, pageExited = false;
+      const configured = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(LOG_ENDPOINT);
+      function deviceInfo() {
+        const ua = navigator.userAgent || '';
+        const ipad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+        const ios = ipad || /iPhone|iPod/i.test(ua);
+        const android = /Android/i.test(ua);
+        const os = ios ? 'iOS/iPadOS' : android ? 'Android' : /CrOS/i.test(ua) ? 'ChromeOS' :
+          /Windows/i.test(ua) ? 'Windows' : /Macintosh|Mac OS X/i.test(ua) ? 'macOS' : /Linux/i.test(ua) ? 'Linux' : 'Unknown';
+        const device = ipad || (android && !/Mobile/i.test(ua)) ? 'Tablet' :
+          ios || /Mobile/i.test(ua) ? 'Mobile' : os !== 'Unknown' ? 'Desktop' : 'Unknown';
+        const browser = /Edg|EdgiOS|EdgA/i.test(ua) ? 'Edge' : /OPR|Opera/i.test(ua) ? 'Opera' :
+          /SamsungBrowser/i.test(ua) ? 'Samsung Internet' : /Firefox|FxiOS/i.test(ua) ? 'Firefox' :
+          /Chrome|CriOS/i.test(ua) ? 'Chrome' : /Safari/i.test(ua) ? 'Safari' : 'Other';
+        return {device, os, browser};
+      }
+      function visibleTime() {
+        return visibleMs + (visibleSince === null ? 0 : performance.now() - visibleSince);
+      }
+      function pauseVisible() {
+        if (visibleSince !== null) { visibleMs = visibleTime(); visibleSince = null; }
+      }
+      function event(name) {
+        if (!enabled) return;
+        const elapsedSeconds = Math.floor((performance.now() - started) / 1000);
+        const payload = JSON.stringify({version: 1, consent: true, session, seq: ++seq,
+          event: name, ...deviceInfo(), visibleSeconds: Math.min(elapsedSeconds, Math.floor(visibleTime() / 1000)), elapsedSeconds});
+        // Simple cross-origin POST. The response is opaque; delivery is best-effort.
+        try {
+          fetch(LOG_ENDPOINT, {method:'POST', mode:'no-cors', credentials:'omit',
+            keepalive:true, headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:payload}).catch(() => {});
+        } catch (_) {}
+      }
+      function start() {
+        if (enabled || !configured) return;
+        session = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join('');
+        started = performance.now(); visibleMs = 0; seq = 0; pageExited = false;
+        visibleSince = document.hidden ? null : started;
+        enabled = true; event('visit');
+        interval = setInterval(() => { if (!document.hidden && !pageExited) event('heartbeat'); }, 30000);
+      }
+      function stop() {
+        if (enabled) { pauseVisible(); event('consent_revoked'); }
+        enabled = false; clearInterval(interval); interval = null;
+      }
+      function setChoice(value) {
+        choice = value;
+        try { localStorage.setItem(key, value); } catch (_) {}
+        if (value === 'allow') start(); else stop();
+        document.getElementById('analyticsNotice').hidden = true;
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (!enabled || pageExited) return;
+        if (document.hidden) { pauseVisible(); event('hidden'); }
+        else { if (visibleSince === null) visibleSince = performance.now(); event('visible'); }
+      });
+      window.addEventListener('pagehide', () => {
+        if (!enabled || pageExited) return;
+        pauseVisible(); event('page_exit'); pageExited = true;
+      });
+      window.addEventListener('pageshow', e => {
+        if (e.persisted && enabled && pageExited) {
+          pageExited = false; visibleSince = document.hidden ? null : performance.now(); event('visible');
+        }
+      });
+      window.addEventListener('storage', e => {
+        if (e.key !== key && e.key !== null) return;
+        let saved = null;
+        try { saved = localStorage.getItem(key); } catch (_) {}
+        choice = saved;
+        if (choice === 'allow') start(); else stop();
+        if (configured) document.getElementById('analyticsNotice').hidden = !!choice;
+      });
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!configured) return;
+        const notice = document.getElementById('analyticsNotice');
+        document.getElementById('analyticsSettings').hidden = false;
+        document.getElementById('analyticsSettings').addEventListener('click', () => { notice.hidden = !notice.hidden; });
+        document.getElementById('analyticsAllow').addEventListener('click', () => setChoice('allow'));
+        document.getElementById('analyticsDecline').addEventListener('click', () => setChoice('decline'));
+        if (choice === 'allow') start();
+        else if (choice !== 'decline') notice.hidden = false;
+      });
+      return {event};
+    })();
+  </script>
 
   <script>
     /**
@@ -1016,6 +1133,7 @@
         return;
       }
       save(blownKey(state.year), '1');
+      birthdayAnalytics.event('candles_blown');
       updateBirthdayState({ animateBlow: true });
       animationTimers.push(setTimeout(() => {
         if (sequenceReady && birthdayState().mode === 'blown') launchSubtleConfetti('wish');
@@ -1052,7 +1170,10 @@
       // Interactive listeners: replay never changes the annual candle lock.
       document.getElementById('layer-candles').addEventListener('click', blowCandles);
       document.getElementById('candlesActionBtn').addEventListener('click', blowCandles);
-      document.getElementById('replayBtn').addEventListener('click', startCakeSequence);
+      document.getElementById('replayBtn').addEventListener('click', () => {
+        birthdayAnalytics.event('replay');
+        startCakeSequence();
+      });
 
       // Update the countdown and automatically unlock at Romanian midnight.
       setInterval(updateBirthdayState, 1000);
