@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Happy Birthday, Dad!</title>
+  <meta name="color-scheme" content="light dark" />
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FAF7F2" />
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0F172A" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Playfair Display -->
@@ -209,17 +212,161 @@
     }
 
     /* Clean Message Card Reveal */
+    main {
+      overflow-anchor: none;
+    }
+
     .message-card-hidden {
-      opacity: 0;
-      transform: translateY(18px);
+      display: none;
       pointer-events: none;
     }
 
     .message-card-visible {
+      display: block;
+      pointer-events: auto;
+      animation: messageReveal 0.65s ease forwards;
+    }
+
+    @keyframes messageReveal {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    #displayMessage {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+
+    /* Unlit candles on ordinary days and restored visits. */
+    .candle-flame.unlit {
+      animation: none;
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    .candle-glow.unlit {
+      opacity: 0;
+      transform: scale(0.4);
+      transition: none;
+    }
+
+    #birthdayCountdown[hidden] { display: none; }
+    #candlesActionBtn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .cake-layer.restored {
+      animation: none;
       opacity: 1;
       transform: translateY(0);
-      pointer-events: auto;
-      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    /* Hidden cake layers should not intercept clicks. */
+    .cake-layer:not(.dropped),
+    #layer-candles[aria-disabled="true"] {
+      pointer-events: none;
+    }
+
+    /* Automatic theme: follows the device/browser preference, live. */
+    :root {
+      color-scheme: light dark;
+    }
+
+    #backgroundVignette {
+      background: radial-gradient(circle at 50% 50%, rgba(250, 247, 242, 0.88) 0%, rgba(250, 247, 242, 0.52) 65%, rgba(250, 247, 242, 0.35) 100%);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      body {
+        background-color: #0F172A;
+        color: #E2E8F0;
+      }
+
+      #backgroundVignette {
+        background: radial-gradient(circle at 50% 50%, rgba(15, 23, 42, 0.9) 0%, rgba(15, 23, 42, 0.58) 65%, rgba(15, 23, 42, 0.38) 100%);
+      }
+
+      .bg-photo-card {
+        background: #1E293B;
+        border-color: #334155;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+      }
+
+      .bg-photo-card > div {
+        background-color: #334155;
+      }
+
+      .bg-photo-card p,
+      #promptText,
+      #birthdayCountdown .text-slate-500 {
+        color: #CBD5E1;
+      }
+
+      #finaleCard {
+        background-color: rgba(30, 41, 59, 0.96);
+        border-color: #475569;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      #displayTitle,
+      #countdownHeading {
+        color: #F8FAFC;
+      }
+
+      #displayMessage {
+        color: #E2E8F0;
+      }
+
+      #displaySubtitle,
+      #birthdayCountdown .text-coral {
+        color: #FDA58E;
+      }
+
+      #birthdayCountdown {
+        background-color: #0F172A;
+        border-color: #475569;
+      }
+
+      #candlesActionBtn {
+        background-color: #B94334;
+        color: #FFFFFF;
+      }
+
+      #candlesActionBtn:not(:disabled):hover {
+        background-color: #A63629;
+      }
+
+      #candlesActionBtn:disabled {
+        background-color: #334155;
+        color: #CBD5E1;
+        opacity: 1;
+      }
+
+      #replayBtn {
+        background-color: #334155;
+        color: #F1F5F9;
+      }
+
+      #replayBtn:hover {
+        background-color: #475569;
+      }
+
+      #candlesActionBtn:focus-visible,
+      #replayBtn:focus-visible {
+        outline: 2px solid #FDA58E;
+        outline-offset: 3px;
+      }
+
+      #birthdayCakeSvg {
+        filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.4));
+      }
     }
   </style>
 </head>
@@ -237,7 +384,7 @@
   <div
     aria-hidden="true"
     class="fixed inset-0 pointer-events-none z-[1]"
-    style="background: radial-gradient(circle at 50% 50%, rgba(250, 247, 242, 0.88) 0%, rgba(250, 247, 242, 0.52) 65%, rgba(250, 247, 242, 0.35) 100%);"
+    id="backgroundVignette"
   ></div>
 
   <!-- MAIN CENTERPIECE STAGE -->
@@ -255,7 +402,7 @@
         viewBox="0 0 400 370"
         class="w-full h-auto overflow-visible drop-shadow-md"
         role="img"
-        aria-label="Multi-layered birthday cake with lit candles"
+        aria-label="Multi-layered birthday cake with unlit candles"
       >
         <defs>
           <linearGradient id="plateGrad" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -448,8 +595,8 @@
             <rect x="-4.5" y="0" width="9" height="40" rx="3" fill="#FACC15" />
             <path d="M -4.5 10 L 4.5 16 M -4.5 22 L 4.5 28 M -4.5 34 L 4.5 38" stroke="#FFFFFF" stroke-width="2.5" />
             <line x1="0" y1="0" x2="0" y2="-5" stroke="#334155" stroke-width="2" stroke-linecap="round" />
-            <circle class="candle-glow" cx="0" cy="-14" r="14" fill="url(#flameGlow)" />
-            <g class="candle-flame" style="animation-delay: 0s;">
+            <circle class="candle-glow unlit" cx="0" cy="-14" r="14" fill="url(#flameGlow)" />
+            <g class="candle-flame unlit" style="animation-delay: 0s;">
               <path d="M 0 -24 C 6 -16, 6 -8, 0 -6 C -6 -8, -6 -16, 0 -24 Z" fill="#F97316" />
               <path d="M 0 -20 C 3.5 -14, 3.5 -9, 0 -7 C -3.5 -9, -3.5 -14, 0 -20 Z" fill="#FEF08A" />
             </g>
@@ -461,8 +608,8 @@
             <rect x="-5" y="0" width="10" height="46" rx="3" fill="#E05A47" />
             <path d="M -5 10 L 5 16 M -5 22 L 5 28 M -5 34 L 5 40" stroke="#FEF3C7" stroke-width="2.5" />
             <line x1="0" y1="0" x2="0" y2="-5" stroke="#334155" stroke-width="2" stroke-linecap="round" />
-            <circle class="candle-glow" cx="0" cy="-15" r="16" fill="url(#flameGlow)" />
-            <g class="candle-flame" style="animation-delay: 0.4s;">
+            <circle class="candle-glow unlit" cx="0" cy="-15" r="16" fill="url(#flameGlow)" />
+            <g class="candle-flame unlit" style="animation-delay: 0.4s;">
               <path d="M 0 -26 C 7 -17, 7 -8, 0 -6 C -7 -8, -7 -17, 0 -26 Z" fill="#F97316" />
               <path d="M 0 -21 C 4 -15, 4 -9, 0 -7 C -4 -9, -4 -15, 0 -21 Z" fill="#FEF08A" />
             </g>
@@ -474,8 +621,8 @@
             <rect x="-4.5" y="0" width="9" height="40" rx="3" fill="#38BDF8" />
             <path d="M -4.5 10 L 4.5 16 M -4.5 22 L 4.5 28 M -4.5 34 L 4.5 38" stroke="#FFFFFF" stroke-width="2.5" />
             <line x1="0" y1="0" x2="0" y2="-5" stroke="#334155" stroke-width="2" stroke-linecap="round" />
-            <circle class="candle-glow" cx="0" cy="-14" r="14" fill="url(#flameGlow)" />
-            <g class="candle-flame" style="animation-delay: 0.8s;">
+            <circle class="candle-glow unlit" cx="0" cy="-14" r="14" fill="url(#flameGlow)" />
+            <g class="candle-flame unlit" style="animation-delay: 0.8s;">
               <path d="M 0 -24 C 6 -16, 6 -8, 0 -6 C -6 -8, -6 -16, 0 -24 Z" fill="#F97316" />
               <path d="M 0 -20 C 3.5 -14, 3.5 -9, 0 -7 C -3.5 -9, -3.5 -14, 0 -20 Z" fill="#FEF08A" />
             </g>
@@ -498,6 +645,18 @@
         Happy Birthday, Dad!
       </h1>
 
+      <!-- Annual birthday countdown, hidden until the candles are locked. -->
+      <div id="birthdayCountdown" hidden class="mb-5 rounded-xl border border-slate-200 bg-cream/80 px-3 py-4">
+        <p id="countdownHeading" class="text-sm font-semibold text-navy mb-3">Until the birthday</p>
+        <div class="grid grid-cols-4 gap-1 sm:gap-2" role="timer" aria-label="Time remaining until the next birthday">
+          <div><span id="countdownDays" class="block text-xl sm:text-2xl font-semibold tabular-nums text-coral">0</span><span class="text-xs text-slate-500">Days</span></div>
+          <div><span id="countdownHours" class="block text-xl sm:text-2xl font-semibold tabular-nums text-coral">00</span><span class="text-xs text-slate-500">Hours</span></div>
+          <div><span id="countdownMinutes" class="block text-xl sm:text-2xl font-semibold tabular-nums text-coral">00</span><span class="text-xs text-slate-500">Minutes</span></div>
+          <div><span id="countdownSeconds" class="block text-xl sm:text-2xl font-semibold tabular-nums text-coral">00</span><span class="text-xs text-slate-500">Seconds</span></div>
+        </div>
+        <p id="countdownDate" class="mt-3 text-xs text-slate-500"></p>
+      </div>
+
       <p id="displayMessage" class="text-slate-600 text-sm sm:text-base leading-relaxed mb-6">
         Thank you for being our constant guide, biggest supporter, and best friend. Wishing you a year filled with laughter, good health, and all your favorite adventures.
       </p>
@@ -507,6 +666,7 @@
         <button
           id="candlesActionBtn"
           type="button"
+          disabled
           class="bg-coral hover:bg-coral/90 text-white font-medium px-5 py-2.5 rounded-full shadow-sm transition-all active:scale-95 text-sm"
         >
           Blow Out Candles
@@ -533,7 +693,7 @@
       subtitle: 'With all hopes and dreams',
       title: 'Happy Birthday, Dad!',
       message:
-        "Thank you for the things you do for us. Even tho sometimes it might be hard, sometimes it might fell like a loss. Do not blame yourself for what you do and what you think you might have done wrong. It happens, we are people and we do mistakes, we learn from them, and we move forward. If you fell like things are sliding out of place just stop, relax and think of what has brought you up to this point, think about what you have achieved so far and look forward for the future. As that saying goes, life isn't about waiting for the storm to pass; it's about learning to dance in the rain."
+        `Thank you for the things you do for us. Even tho sometimes it might be hard, sometimes it might fell like a loss. Do not blame yourself for what you do and what you think you might have done wrong. It happens, we are people and we do mistakes, we learn from them, and we move forward. If you fell like things are sliding out of place just stop, relax and think of what has brought you up to this point, think about what you have achieved so far and look forward for the future. As that saying goes, life isn't about waiting for the storm to pass; it's about learning to dance in the rain.`
     };
 
     /**
@@ -551,8 +711,73 @@
     ];
 
     // State
-    let candlesLit = true;
+    const BIRTHDAY_ZONE = 'Europe/Bucharest';
+    const BIRTHDAY_MONTH = 12;
+    const BIRTHDAY_DAY = 4;
+    const STORAGE_PREFIX = 'happy-birthday-dad:v2:';
+    const ASSEMBLED_KEY = STORAGE_PREFIX + 'assembled';
+    const memoryStorage = new Map();
+    const romaniaClock = new Intl.DateTimeFormat('en-GB', {
+      timeZone: BIRTHDAY_ZONE,
+      calendar: 'gregory', numberingSystem: 'latn',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    });
+
+    let candlesLit = false;
+    let sequenceReady = false;
     let animationTimers = [];
+    let removeFinalLayerListener = null;
+    let renderedMode = null;
+
+    function readSaved(key) {
+      try {
+        const value = localStorage.getItem(key);
+        if (value !== null) return value;
+      } catch (_) { /* Storage may be disabled. */ }
+      return memoryStorage.get(key) ?? null;
+    }
+
+    function save(key, value) {
+      memoryStorage.set(key, value);
+      try { localStorage.setItem(key, value); } catch (_) { /* Session fallback. */ }
+    }
+
+    function romanianParts(date) {
+      return Object.fromEntries(romaniaClock.formatToParts(date)
+        .filter(part => part.type !== 'literal')
+        .map(part => [part.type, Number(part.value)]));
+    }
+
+    // Convert Romanian midnight to an absolute timestamp using time-zone rules.
+    function birthdayMidnight(year) {
+      const desired = Date.UTC(year, BIRTHDAY_MONTH - 1, BIRTHDAY_DAY);
+      let instant = desired;
+      for (let i = 0; i < 4; i++) {
+        const p = romanianParts(new Date(instant));
+        const represented = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
+        const correction = desired - represented;
+        instant += correction;
+        if (correction === 0) break;
+      }
+      return instant;
+    }
+
+    function blownKey(year) { return STORAGE_PREFIX + 'blown:' + year; }
+
+    function birthdayState(now = new Date()) {
+      const { year, month, day } = romanianParts(now);
+      const isBirthday = month === BIRTHDAY_MONTH && day === BIRTHDAY_DAY;
+      const beforeBirthday = month < BIRTHDAY_MONTH ||
+        (month === BIRTHDAY_MONTH && day < BIRTHDAY_DAY);
+      const celebrationYear = beforeBirthday ? year - 1 : year;
+      const blown = readSaved(blownKey(celebrationYear)) === '1';
+      return {
+        year,
+        mode: blown ? 'blown' : isBirthday ? 'lit' : 'waiting',
+        targetYear: beforeBirthday ? year : year + 1
+      };
+    }
 
     // --- 2. RENDER SINGLE SCROLLING BACKGROUND PHOTO ROW ---
     function createPhotoCard(item) {
@@ -641,13 +866,22 @@
     function startCakeSequence() {
       animationTimers.forEach((t) => clearTimeout(t));
       animationTimers = [];
+      if (removeFinalLayerListener) removeFinalLayerListener();
+      if (typeof confetti === 'function' && typeof confetti.reset === 'function') {
+        confetti.reset();
+      }
 
-      candlesLit = true;
-      updateCandlesVisuals();
+      sequenceReady = false;
+      const finalLayer = document.getElementById(layerIds[layerIds.length - 1]);
+      finalLayer.setAttribute('aria-disabled', 'true');
+      updateBirthdayState({ force: true });
 
       const finaleCard = document.getElementById('finaleCard');
       finaleCard.classList.remove('message-card-visible');
       finaleCard.classList.add('message-card-hidden');
+
+      // Reset the page position after the long message has been hidden.
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
 
       const promptText = document.getElementById('promptText');
       promptText.textContent = 'Stacking the cake...';
@@ -656,74 +890,145 @@
       layerIds.forEach((id) => {
         const el = document.getElementById(id);
         if (el) {
-          el.classList.remove('dropped');
+          el.classList.remove('dropped', 'restored');
           void el.offsetWidth;
         }
       });
 
-      // Drop each layer sequentially with natural gravity timing
+      // Reveal the card when the final layer actually finishes animating.
+      const initialDelay = 200;
       const stepDelay = 400;
+      const settleDelay = 100;
+      let finaleScheduled = false;
+      let fallbackTimer;
+
+      function revealFinale() {
+        if (finaleScheduled) return;
+        finaleScheduled = true;
+        clearTimeout(fallbackTimer);
+        if (removeFinalLayerListener) removeFinalLayerListener();
+
+        animationTimers.push(setTimeout(() => {
+          sequenceReady = true;
+          finaleCard.classList.remove('message-card-hidden');
+          finaleCard.classList.add('message-card-visible');
+          save(ASSEMBLED_KEY, '1');
+          updateBirthdayState({ force: true });
+          if (candlesLit) launchSubtleConfetti('finale');
+        }, settleDelay));
+      }
+
+      function onFinalLayerEnd(event) {
+        if (event.target === finalLayer && event.animationName === 'cakeNaturalGravityDrop') {
+          revealFinale();
+        }
+      }
+
+      finalLayer.addEventListener('animationend', onFinalLayerEnd);
+      removeFinalLayerListener = () => {
+        finalLayer.removeEventListener('animationend', onFinalLayerEnd);
+        removeFinalLayerListener = null;
+      };
+
+      // Drop each layer sequentially with natural gravity timing.
       layerIds.forEach((id, index) => {
         const timer = setTimeout(() => {
           const el = document.getElementById(id);
           if (el) {
             el.classList.add('dropped');
+            // Fallback if the animation-end event is unavailable.
+            if (el === finalLayer) {
+              fallbackTimer = setTimeout(revealFinale, 1100);
+              animationTimers.push(fallbackTimer);
+            }
           }
-        }, 200 + index * stepDelay);
+        }, initialDelay + index * stepDelay);
 
         animationTimers.push(timer);
       });
-
-      // Reveal Birthday Card after candles settle
-      const totalDuration = 200 + layerIds.length * stepDelay + 550;
-      const finaleTimer = setTimeout(() => {
-        promptText.textContent = 'Make a wish and tap the candles';
-        finaleCard.classList.remove('message-card-hidden');
-        finaleCard.classList.add('message-card-visible');
-        launchSubtleConfetti('finale');
-      }, totalDuration);
-
-      animationTimers.push(finaleTimer);
     }
 
-    // --- 4. INTERACTIVE CANDLE BLOWING & RELIGHTING ---
-    function updateCandlesVisuals() {
-      const flames = document.querySelectorAll('.candle-flame');
-      const glows = document.querySelectorAll('.candle-glow');
-      const smokes = document.querySelectorAll('.smoke-wisp');
+    // --- 4. ANNUAL BIRTHDAY LOCK & LIVE COUNTDOWN ---
+    function updateBirthdayState({ animateBlow = false, force = false } = {}) {
+      const now = new Date();
+      const state = birthdayState(now);
+      const previousMode = renderedMode;
+      candlesLit = state.mode === 'lit';
+      const canBlow = sequenceReady && candlesLit;
       const actionBtn = document.getElementById('candlesActionBtn');
+      const candleLayer = document.getElementById('layer-candles');
+      const countdown = document.getElementById('birthdayCountdown');
       const promptText = document.getElementById('promptText');
 
-      if (candlesLit) {
-        flames.forEach((f) => f.classList.remove('extinguished'));
-        glows.forEach((g) => g.classList.remove('extinguished'));
-        smokes.forEach((s) => s.classList.remove('active'));
-        actionBtn.textContent = 'Blow Out Candles';
-        promptText.textContent = 'Make a wish and tap the candles';
-      } else {
-        flames.forEach((f) => f.classList.add('extinguished'));
-        glows.forEach((g) => g.classList.add('extinguished'));
-        smokes.forEach((s) => {
-          s.classList.remove('active');
-          void s.offsetWidth;
-          s.classList.add('active');
+      if (force || previousMode !== state.mode) {
+        const showSmoke = animateBlow && previousMode === 'lit' && state.mode === 'blown';
+        document.querySelectorAll('.candle-flame, .candle-glow').forEach(el => {
+          el.classList.toggle('extinguished', showSmoke);
+          el.classList.toggle('unlit', !candlesLit && !showSmoke);
         });
-        actionBtn.textContent = 'Relight Candles';
-        promptText.textContent = 'Happy Birthday, Dad!';
+        document.querySelectorAll('.smoke-wisp').forEach(el => {
+          el.classList.remove('active');
+          if (showSmoke) {
+            void el.getBoundingClientRect();
+            el.classList.add('active');
+          }
+        });
+        renderedMode = state.mode;
+      }
+
+      actionBtn.disabled = !canBlow;
+      candleLayer.setAttribute('aria-disabled', String(!canBlow));
+      candleLayer.classList.toggle('cursor-pointer', canBlow);
+      candleLayer.setAttribute('title', canBlow ? 'Tap to blow out the candles' : 'Candles are locked until the birthday');
+      document.getElementById('birthdayCakeSvg').setAttribute('aria-label',
+        'Multi-layered birthday cake with ' + (candlesLit ? 'lit' : 'unlit') + ' candles');
+      actionBtn.textContent = candlesLit ? 'Blow Out Candles' :
+        state.mode === 'blown' ? 'Wish Made!' : 'Available December 4';
+
+      if (sequenceReady) {
+        promptText.textContent = candlesLit ? 'Make a wish and tap the candles' :
+          state.mode === 'blown' ? 'Happy Birthday, Dad!' : 'Waiting for the next birthday...';
+      }
+      countdown.hidden = candlesLit;
+      if (!candlesLit) {
+        const remaining = Math.max(0, Math.ceil((birthdayMidnight(state.targetYear) - now.getTime()) / 1000));
+        const days = Math.floor(remaining / 86400);
+        const hours = Math.floor(remaining / 3600) % 24;
+        const minutes = Math.floor(remaining / 60) % 60;
+        const seconds = remaining % 60;
+        const pad = n => String(n).padStart(2, '0');
+        document.getElementById('countdownHeading').textContent = state.mode === 'blown'
+          ? 'Until your next birthday' : 'Until the candles can be lit';
+        document.getElementById('countdownDate').textContent = `December 4, ${state.targetYear} · 00:00 Romania time`;
+        document.getElementById('countdownDays').textContent = days;
+        document.getElementById('countdownHours').textContent = pad(hours);
+        document.getElementById('countdownMinutes').textContent = pad(minutes);
+        document.getElementById('countdownSeconds').textContent = pad(seconds);
       }
     }
 
-    function toggleCandles() {
-      if (candlesLit) {
-        candlesLit = false;
-        updateCandlesVisuals();
-        setTimeout(() => {
-          launchSubtleConfetti('wish');
-        }, 250);
-      } else {
-        candlesLit = true;
-        updateCandlesVisuals();
+    function blowCandles() {
+      if (!sequenceReady) return;
+      // Recheck the date and saved state at the moment of the click.
+      const state = birthdayState();
+      if (state.mode !== 'lit') {
+        updateBirthdayState();
+        return;
       }
+      save(blownKey(state.year), '1');
+      updateBirthdayState({ animateBlow: true });
+      animationTimers.push(setTimeout(() => {
+        if (sequenceReady && birthdayState().mode === 'blown') launchSubtleConfetti('wish');
+      }, 250));
+    }
+
+    function restoreCake() {
+      layerIds.forEach(id => document.getElementById(id).classList.add('dropped', 'restored'));
+      sequenceReady = true;
+      const card = document.getElementById('finaleCard');
+      card.classList.remove('message-card-hidden');
+      card.classList.add('message-card-visible');
+      updateBirthdayState({ force: true });
     }
 
     // --- 5. INITIALIZATION ---
@@ -736,13 +1041,28 @@
       // Render single background scrolling photo row
       renderGalleryRow();
 
-      // Start the cake drop animation
-      setTimeout(startCakeSequence, 250);
+      // Restore the completed cake on return, or play the first-visit animation.
+      updateBirthdayState({ force: true });
+      if (readSaved(ASSEMBLED_KEY) === '1') {
+        restoreCake();
+      } else {
+        setTimeout(startCakeSequence, 250);
+      }
 
-      // Interactive listeners
-      document.getElementById('layer-candles').addEventListener('click', toggleCandles);
-      document.getElementById('candlesActionBtn').addEventListener('click', toggleCandles);
+      // Interactive listeners: replay never changes the annual candle lock.
+      document.getElementById('layer-candles').addEventListener('click', blowCandles);
+      document.getElementById('candlesActionBtn').addEventListener('click', blowCandles);
       document.getElementById('replayBtn').addEventListener('click', startCakeSequence);
+
+      // Update the countdown and automatically unlock at Romanian midnight.
+      setInterval(updateBirthdayState, 1000);
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) updateBirthdayState();
+      });
+      window.addEventListener('pageshow', () => updateBirthdayState());
+      window.addEventListener('storage', event => {
+        if (event.key === null || event.key.startsWith(STORAGE_PREFIX)) updateBirthdayState();
+      });
     });
   </script>
 </body>
